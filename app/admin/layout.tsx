@@ -1,72 +1,81 @@
-'use client';
-
+'import client'; // if it's a client component, or keep it standard if handling state locally
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+// import your icons or keep your existing layout structure
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const pathname = usePathname();
 
-    const menuItems = [
-        { name: 'Dashboard (ڈیش بورڈ)', href: '/admin', icon: '📊' },
-        { name: 'Daily Billing (کچا پرچہ)', href: '/admin/billing', icon: '📝' },
-        { name: 'Bill History (بل ہسٹری)', href: '/admin/bills', icon: '🗂️' },
-        { name: 'Reports (رپورٹس)', href: '/admin/reports', icon: '📊' },
-        { name: 'Zamindars (زمیندار ماسٹر)', href: '/admin/zamindar', icon: '👨‍🌾' },
-        { name: 'Munshees (منشی ماسٹر)', href: '/admin/munshees', icon: '📋' },
-        { name: 'Products (جنس ماسٹر)', href: '/admin/products', icon: '🌾' },
+    const navItems = [
+        { name: 'Dashboard (ڈیش بورڈ)', href: '/admin' },
+        { name: 'Daily Billing (کچا پرچہ)', href: '/admin/billing' },
+        { name: 'Bill History (بل ہسٹری)', href: '/admin/bills' },
+        { name: 'Reports (رپورٹس)', href: '/admin/reports' },
+        { name: 'Zamindars (زمیندار ماسٹر)', href: '/admin/zamindar' },
+        { name: 'Munshees (منشی ماسٹر)', href: '/admin/munshees' },
+        { name: 'Products (جنس ماسٹر)', href: '/admin/products' },
     ];
 
     return (
-        <div className="flex h-screen bg-slate-100 font-sans overflow-hidden">
-
-            {/* SIDEBAR */}
-            <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between border-r border-slate-800 print:hidden flex-shrink-0">
+        <div className="min-h-screen bg-gray-100 flex flex-col md:flex-row">
+            {/* Mobile Top Header bar with Hamburger Toggle */}
+            <div className="md:hidden bg-slate-900 text-white flex items-center justify-between p-4 sticky top-0 z-50 shadow-md">
                 <div>
-                    {/* Brand Header */}
-                    <div className="p-6 border-b border-slate-800">
-                        <h2 className="text-white font-bold text-base leading-snug">خواجہ برکت علی واڈانی اینڈ سنز</h2>
-                        <p className="text-xs text-slate-400 mt-1">Mandi Management System</p>
-                    </div>
-
-                    {/* Navigation Links */}
-                    <nav className="p-4 space-y-1.5">
-                        {menuItems.map((item) => {
-                            const isActive = pathname === item.href;
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition ${isActive
-                                        ? 'bg-blue-600 text-white shadow-md'
-                                        : 'hover:bg-slate-800 hover:text-white text-slate-300'
-                                        }`}
-                                >
-                                    <span className="text-lg">{item.icon}</span>
-                                    <span>{item.name}</span>
-                                </Link>
-                            );
-                        })}
-                    </nav>
+                    <h1 className="text-sm font-bold">خواجہ برکت علی واڈانی اینڈ سنز</h1>
+                    <p className="text-xs text-gray-400">Mandi Management System</p>
                 </div>
-
-                {/* Footer info in sidebar */}
-                <div className="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
-                    Super Highway Mandi, Karachi
-                </div>
-            </aside>
-
-            {/* MAIN CONTENT AREA */}
-            <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                <header className="bg-white border-b h-16 flex items-center px-8 justify-between shadow-sm print:hidden flex-shrink-0">
-                    <h1 className="font-semibold text-slate-700">Admin Control Panel</h1>
-                    <span className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">System Online</span>
-                </header>
-
-                <div className="flex-1 overflow-y-auto">
-                    {children}
-                </div>
+                <button
+                    onClick={() => setSidebarOpen(!sidebarOpen)}
+                    className="p-2 rounded-lg bg-slate-800 text-white focus:outline-none"
+                >
+                    {sidebarOpen ? '✕ Close' : '☰ Menu'}
+                </button>
             </div>
 
+            {/* Backdrop overlay for mobile when sidebar is open */}
+            {sidebarOpen && (
+                <div
+                    onClick={() => setSidebarOpen(false)}
+                    className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                />
+            )}
+
+            {/* Sidebar - Hidden on mobile by default, slides in when toggled, always visible on desktop */}
+            <aside
+                className={`fixed md:static inset-y-0 left-0 z-50 w-72 bg-slate-900 text-white flex flex-col transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+                    }`}
+            >
+                <div className="p-6 border-b border-slate-800 hidden md:block">
+                    <h1 className="text-base font-bold">خواجہ برکت علی واڈانی اینڈ سنز</h1>
+                    <p className="text-xs text-gray-400 mt-1">Mandi Management System</p>
+                </div>
+
+                <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                    {navItems.map((item) => {
+                        const isActive = pathname === item.href;
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setSidebarOpen(false)} // Close sidebar on mobile click
+                                className={`flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-colors ${isActive
+                                        ? 'bg-blue-600 text-white shadow-lg'
+                                        : 'text-gray-300 hover:bg-slate-800 hover:text-white'
+                                    }`}
+                            >
+                                {item.name}
+                            </Link>
+                        );
+                    })}
+                </nav>
+            </aside>
+
+            {/* Main Content Area */}
+            <main className="flex-1 p-4 md:p-8 overflow-x-hidden">
+                {children}
+            </main>
         </div>
     );
 }
