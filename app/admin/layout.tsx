@@ -1,4 +1,5 @@
-'import client'; // if it's a client component, or keep it standard if handling state locally
+'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -61,8 +62,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 href={item.href}
                                 onClick={() => setSidebarOpen(false)} // Close sidebar on mobile click
                                 className={`flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-colors ${isActive
-                                        ? 'bg-blue-600 text-white shadow-lg'
-                                        : 'text-gray-300 hover:bg-slate-800 hover:text-white'
+                                    ? 'bg-blue-600 text-white shadow-lg'
+                                    : 'text-gray-300 hover:bg-slate-800 hover:text-white'
                                     }`}
                             >
                                 {item.name}
